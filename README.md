@@ -37,7 +37,7 @@ LanMay Studio · 岚芒工作室 · by clang
 
 版权所有 © LanMay Studio / clang. All Rights Reserved.
 
-**参考协议风格：CC BY-NC-ND 4.0（署名-非商业性使用-禁止演绎）+ 专有约束，不是 MIT。**
+**参考协议风格：CC BY-NC-ND 4.0 风格（署名-非商业性使用-禁止演绎）+ 专有约束。**
 
 1. 必须保留原作者及 LanMay Studio / 岚芒工作室 / clang 完整署名；
 2. 禁止修改、反编译、二次演绎或篡改本文档与脚本；
