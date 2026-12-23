@@ -26,9 +26,11 @@ LanMay Studio · 岚芒工作室 · by clang
 
 ```
 .
-├── index.html    # 单页工具与文档（全部功能）
-├── README.md     # 项目说明
-└── LICENSE       # GNU GPL v3 许可证全文
+├── index.html                  # 单页工具与文档（全部功能）
+├── README.md                   # 项目说明
+├── LICENSE                     # 分范围许可总说明
+├── LICENSE-CC-BY-NC-ND-4.0     # 教程文档许可全文
+└── LICENSE-AGPL-3.0            # 工具代码许可全文
 ```
 
 ## 声明
@@ -37,8 +39,9 @@ LanMay Studio · 岚芒工作室 · by clang
 
 ## 许可
 
-本项目以 **GNU General Public License v3.0 或更高版本（GPL-3.0-or-later）** 发布。
+本项目按内容类型分开授权：
+
+- **教程文档部分**（原理、教程与说明文字）：[CC BY-NC-ND 4.0](LICENSE-CC-BY-NC-ND-4.0)（署名-非商业性使用-禁止演绎）。可原样非商业分享，须保留完整署名；禁止修改、演绎或商用。
+- **在线小工具部分**（页面内脚本、样式与可执行代码）：[AGPL-3.0-or-later](LICENSE-AGPL-3.0)（GNU Affero General Public License v3.0 或更高版本）。可自由使用、修改、分发；分发或通过网络提供修改版时，须以相同许可公开对应源码。
 
 Copyright © 2026 LanMay Studio · 岚芒工作室 · clang
-
-你可以自由使用、研究、修改和分发本作品；分发时请保留署名与本许可声明，并以相同许可授权衍生作品；分发修改版时请提供对应完整源码。完整条款见 [LICENSE](LICENSE)。
