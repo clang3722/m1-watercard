@@ -26,7 +26,7 @@ LanMay Studio · 岚芒工作室 · by clang
 .
 ├── index.html    # 单页工具与文档（全部功能）
 ├── README.md     # 项目说明
-└── LICENSE       # MIT 许可证
+└── LICENSE       # 版权与许可声明（All Rights Reserved）
 ```
 
 ## 声明
