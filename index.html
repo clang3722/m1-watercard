@@ -161,7 +161,9 @@
     padding: 3px 8px; font-size: 11px; cursor: pointer; font-weight: 700;
   }
   .copy-mini:hover { background: #214d42; }
-  .bytes { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; letter-spacing: .3px; line-height: 1.9; }
+  .bytes { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; letter-spacing: 0; line-height: 1.9; }
+  .byte { display: inline-block; margin-right: .55ch; }
+  .bytes > .hl-crc .byte:last-child { margin-right: 0; }
   .toast {
     position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
     background: #173a31; color: #e9fff8; padding: 10px 18px; border-radius: 999px;
@@ -384,7 +386,7 @@
           <button class="chip" data-money="999999.99">999999.99</button>
           <button class="chip" data-money="2147483.647">32位有符号上限</button>
         </div>
-        <p id="limitHint" style="font-size:12px;color:#5f7d74;margin-top:10px;">内部单位：<span id="unitsShow" class="mono">9999990</span>（0.001 元），十六进制小端：<span id="leShow" class="mono">76 96 98 00</span></p>
+        <p id="limitHint" style="font-size:12px;color:#5f7d74;margin-top:10px;">内部单位：<span id="unitsShow" class="mono">9999990</span>（0.001 元），十六进制小端：<span id="leShow" class="mono">76969800</span></p>
       </div>
 
       <div class="card">
@@ -408,11 +410,11 @@
       <div class="result-grid">
         <div class="block-card">
           <div class="block-head"><span>15 / 0 区块（保持基线）</span><button class="copy-mini" data-copy="s15b0">复制</button></div>
-          <div class="bytes" id="s15b0">20 8A 0E 00 00 00 06 00 14 06 19 00 00 00 00 0A</div>
+          <div class="bytes" id="s15b0"><span class="byte">20</span><span class="byte">8A</span><span class="byte">0E</span><span class="byte">00</span><span class="byte">00</span><span class="byte">00</span><span class="byte">06</span><span class="byte">00</span><span class="byte">14</span><span class="byte">06</span><span class="byte">19</span><span class="byte">00</span><span class="byte">00</span><span class="byte">00</span><span class="byte">00</span><span class="byte">0A</span></div>
         </div>
         <div class="block-card">
           <div class="block-head"><span>15 / 3 区块（密钥，勿改）</span><button class="copy-mini" data-copy="s15b3">复制</button></div>
-          <div class="bytes" id="s15b3">27 B7 27 0F 86 B0 7F 07 88 69 27 B7 27 0F 86 B0</div>
+          <div class="bytes" id="s15b3"><span class="byte">27</span><span class="byte">B7</span><span class="byte">27</span><span class="byte">0F</span><span class="byte">86</span><span class="byte">B0</span><span class="byte">7F</span><span class="byte">07</span><span class="byte">88</span><span class="byte">69</span><span class="byte">27</span><span class="byte">B7</span><span class="byte">27</span><span class="byte">0F</span><span class="byte">86</span><span class="byte">B0</span></div>
         </div>
         <div class="block-card">
           <div class="block-head"><span>15 / 1 区块（主余额 + CRC）</span><button class="copy-mini" data-copy="s15b1">复制</button></div>
@@ -428,7 +430,7 @@
     <div class="card">
       <h2>🛠 手动校验器（可选）</h2>
       <label for="checkInput">粘贴任意 16 字节区块，验证 CRC 与解析金额</label>
-      <textarea id="checkInput">76 96 98 00 00 00 00 00 00 00 00 00 04 00 05 FE</textarea>
+      <textarea id="checkInput">769698000000000000000000040005FE</textarea>
       <div class="btn-row">
         <button class="btn btn-primary" id="checkBtn">校验并解析</button>
       </div>
@@ -504,8 +506,11 @@ const S15_B3 = [0x27,0xB7,0x27,0x0F,0x86,0xB0,0x7F,0x07,0x88,0x69,0x27,0xB7,0x27
 const SUFFIX = [0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x05]; // 11 字节
 
 /* ================== 工具函数 ================== */
-function toHexStr(arr) {
-  return arr.map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+function toHexCompact(arr) {
+  return arr.map(x => x.toString(16).toUpperCase().padStart(2, "0")).join("");
+}
+function hexByteSpans(arr) {
+  return arr.map(x => `<span class="byte">${x.toString(16).toUpperCase().padStart(2, "0")}</span>`).join("");
 }
 function buildBalanceBlock(money) {
   const units = Math.round(money * 1000);
@@ -541,12 +546,12 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
 }
 
-function highlightBytes(hexStr) {
-  const parts = hexStr.split(" ");
-  const amount = parts.slice(0, 4).join(" ");
-  const mid = parts.slice(4, 15).join(" ");
-  const crc = parts[15];
-  return `<span class="hl-amount">${amount}</span> ${mid} <span class="hl-crc">${crc}</span>`;
+function highlightBytes(block) {
+  const one = b => `<span class="byte">${b.toString(16).toUpperCase().padStart(2, "0")}</span>`;
+  const amount = block.slice(0, 4).map(one).join("");
+  const mid = block.slice(4, 15).map(one).join("");
+  const crc = one(block[15]);
+  return `<span class="hl-amount">${amount}</span>${mid}<span class="hl-crc">${crc}</span>`;
 }
 
 function updateUI() {
@@ -562,11 +567,11 @@ function updateUI() {
     currentBlock15_2 = block.slice();
 
     unitsShow.textContent = units;
-    leShow.textContent = toHexStr(head);
+    leShow.innerHTML = hexByteSpans(head);
 
-    const hex = toHexStr(block);
-    s15b1El.innerHTML = highlightBytes(hex);
-    s15b2El.innerHTML = highlightBytes(hex);
+    const html = highlightBytes(block);
+    s15b1El.innerHTML = html;
+    s15b2El.innerHTML = html;
   } catch (e) {
     s15b1El.textContent = "错误：" + e.message;
     s15b2El.textContent = "错误：" + e.message;
@@ -586,7 +591,7 @@ document.querySelectorAll(".chip").forEach(btn => {
 document.querySelectorAll(".copy-mini").forEach(btn => {
   btn.addEventListener("click", async () => {
     const id = btn.dataset.copy;
-    const text = document.getElementById(id).textContent;
+    const text = document.getElementById(id).textContent.replace(/\s+/g, "");
     try {
       await navigator.clipboard.writeText(text);
       showToast("已复制 " + id);
@@ -594,6 +599,19 @@ document.querySelectorAll(".copy-mini").forEach(btn => {
       showToast("复制失败，请手动选择复制");
     }
   });
+});
+
+/* ================== 拖选复制：十六进制内容自动去空格 ================== */
+document.addEventListener("copy", e => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+  const trimmed = sel.toString().trim();
+  if (!trimmed || !/^[0-9A-Fa-f\s,]+$/.test(trimmed)) return;
+  const clean = trimmed.replace(/[\s,]+/g, "");
+  if (e.clipboardData) {
+    e.clipboardData.setData("text/plain", clean);
+    e.preventDefault();
+  }
 });
 
 /* ================== 导出逻辑 ================== */
@@ -666,8 +684,7 @@ document.getElementById("exportTxt").addEventListener("click", () => {
 });
 
 function buildTxtReport(money) {
-  const line = toHexStr(currentBlock15_1);
-  const fmt = arr => arr.map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+  const fmt = toHexCompact;
   const sec = (name, blocks) => {
     let s = `${name} 扇区\n`;
     blocks.forEach((b, i) => { s += `${i}区块:${fmt(b)}\n`; });
@@ -687,7 +704,7 @@ function buildTxtReport(money) {
 }
 
 document.getElementById("copySector15").addEventListener("click", async () => {
-  const fmt = arr => arr.map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+  const fmt = toHexCompact;
   const txt = [
     "15 扇区",
     "0区块:" + fmt(S15_B0),
@@ -706,7 +723,10 @@ document.getElementById("copySector15").addEventListener("click", async () => {
 /* ================== 校验器 ================== */
 document.getElementById("checkBtn").addEventListener("click", () => {
   const raw = document.getElementById("checkInput").value.trim();
-  const parts = raw.replace(/[,:]/g, " ").split(/\s+/).filter(Boolean);
+  const compact = raw.replace(/[\s,]+/g, "");
+  const parts = (compact && /^[0-9A-Fa-f]+$/.test(compact) && compact.length % 2 === 0)
+    ? compact.match(/.{2}/g)
+    : raw.replace(/[,:]/g, " ").split(/\s+/).filter(Boolean);
   const box = document.getElementById("checkResult");
   if (parts.length !== 16) {
     box.textContent = `错误：需要 16 字节，当前 ${parts.length} 字节`;
@@ -727,7 +747,7 @@ document.getElementById("checkBtn").addEventListener("click", () => {
   const money = unsignedUnits / 1000;
   const ok = calc === stored;
   box.innerHTML =
-`原始区块：${toHexStr(bytes)}
+`原始区块：${hexByteSpans(bytes)}
 CRC 计算值：${calc.toString(16).toUpperCase().padStart(2,"0")}   存储值：${stored.toString(16).toUpperCase().padStart(2,"0")}
 校验结果：<span style="color:${ok ? '#9cf0d5' : '#ffb3b3'};font-weight:800;">${ok ? "OK ✅ 校验通过" : "BAD ❌ 校验失败（会报 E017）"}</span>
 解析单位：${unsignedUnits}（0.001 元）
